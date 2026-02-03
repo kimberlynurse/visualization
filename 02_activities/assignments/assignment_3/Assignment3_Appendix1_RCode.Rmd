@@ -1,0 +1,79 @@
+---
+title: 'Data Visualization 
+        Assignment 3: Final Project'
+author: "Kimberly Nurse"
+date: "2026-02-02"
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r echo=TRUE, message=FALSE, warning=FALSE}
+# Load required libraries
+library(readr)
+library(incidence2)
+library(ggplot2)
+library(dplyr)
+```
+
+```{r echo=TRUE, message=FALSE, warning=FALSE}
+# Set working directory 
+# setwd("~/IHPME - CEHCR/Semester 11 & 12 - Fall 2025 & Winter 2026/Data Science Certificate for UofT Doctoral Students/Live Learning Sessions & Work Periods/7 - Visualization/Assignments/Assignment 3/assignment_3")
+```
+
+```{r echo=TRUE, message=FALSE, warning=FALSE}
+# Import data from ob_report_2026 CSV file from https://open.toronto.ca/dataset/outbreaks-in-toronto-healthcare-institutions/
+df <- read_csv("ob_report_2026.csv")
+```
+
+```{r echo=TRUE, message=FALSE, warning=FALSE}
+# View summary of data frame
+summary(df)
+```
+
+```{r echo=TRUE, message=FALSE, warning=FALSE}
+# Calculate incidence stratified by type
+inc <- incidence2::incidence(
+  df,
+  date_index = "Date Outbreak Began",
+  interval = "day",  # Could be "day", "week", etc.
+  groups = "Type of Outbreak"
+)
+```
+
+```{r echo=TRUE, message=FALSE, warning=FALSE}
+# Plot the stratified epidemic curve
+plot(inc, fill = "Type of Outbreak") +
+  theme_minimal() +
+  labs(
+    title = "Epidemic Curve by Outbreak Type",
+    x = "Date Outbreak Began",
+    y = "Number of Outbreaks",
+    fill = "Type of Outbreak"
+  ) +
+  scale_fill_brewer(palette = "Set1")
+```
+
+```{r echo=TRUE, message=FALSE, warning=FALSE}
+# Modify the stratified epidemic curve
+plot(inc, fill = "Type of Outbreak") +
+  theme_classic() +
+  labs(
+    title = "Stratified Epidemic Curve of Illness Outbreaks in Toronto Healthcare Institutions (January 2026)",
+    x = "Date Outbreak Began",
+    y = "Number of Outbreaks",
+    fill = "Type of Outbreak"
+  ) +
+  scale_fill_brewer(palette = "Dark2") +
+  scale_x_date(date_breaks = "day", date_labels = "%b %d",  # Format x-axis labels using the abbreviated month name and the day of the month as a two-digit decimal number 
+               expand = c(0, 0)) +   # Remove axis expansion/padding to bring the bars to the edge of the plot area
+  scale_y_continuous(breaks = 1:10) +  # Set ticks 1 to 10
+  coord_cartesian(ylim = c(1, 10)) +  # Zoom in, keeping data
+  theme(plot.title = element_text(hjust = 0.5, family = "Arial", size = 18),  # Set horizontal justification of the title to the center and modify font
+        axis.text.x = element_text(angle = 40, hjust = 1, family = "Arial", size = 12),  # Angle and right-align x-axis labels to tick marks and modify font
+        axis.text.y = element_text(family = "Arial", size = 12),   # Modify y-axis font
+        text = element_text(family = "Arial", size = 14))  # Ensures all other text is Arial and point size 14
+```
+
